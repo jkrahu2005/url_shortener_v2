@@ -9,7 +9,7 @@ function Card({
         border
         border-base-300
         bg-base-100
-        shadow-xl
+        shadow-sm
         ${className}
       `}
     >

@@ -3,6 +3,9 @@ import {
   BarChart3,
   Trash2,
   ExternalLink,
+  Link2,
+  MousePointerClick,
+  Calendar,
 } from "lucide-react";
 
 import Button from "../common/Button";
@@ -13,67 +16,65 @@ function LinkCard({
   onDelete,
   onAnalytics,
 }) {
+  const createdLabel = url.createdAt
+    ? new Date(url.createdAt).toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    : null;
+
   return (
-    <div className="rounded-2xl border border-base-300 bg-base-100 p-5 sm:p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+    <div className="rounded-xl border border-base-300 bg-base-100 p-4 transition-all hover:border-primary/40 hover:shadow-sm sm:p-5">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        {/* Left: Icon + URLs + Metadata */}
+        <div className="flex min-w-0 flex-1 items-start gap-3.5">
+          <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-base-300 bg-base-200 text-secondary">
+            <Link2 size={18} />
+          </div>
 
-      {/* Original URL */}
-      <div>
-        <p className="text-xs uppercase tracking-wide text-base-content/50">
-          Original URL
-        </p>
+          <div className="min-w-0 flex-1">
+            <a
+              href={url.shortUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex max-w-full items-center gap-1.5 truncate text-base font-bold text-primary hover:underline sm:text-lg"
+            >
+              <span className="truncate">{url.shortUrl}</span>
+            </a>
 
-        <a
-          href={url.longUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-1 flex items-center gap-2 break-all font-medium hover:text-primary"
-        >
-          <span className="min-w-0 flex-1">
-            {url.longUrl}
-          </span>
+            <a
+              href={url.longUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-0.5 flex items-center gap-1.5 text-sm text-base-content/60 hover:text-secondary"
+            >
+              <span className="truncate">{url.longUrl}</span>
+              <ExternalLink size={13} className="shrink-0 opacity-60" />
+            </a>
 
-          <ExternalLink
-            size={16}
-            className="shrink-0"
-          />
-        </a>
-      </div>
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-base-content/60">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-base-200 px-2.5 py-1 text-secondary">
+                <MousePointerClick size={13} className="text-accent" />
+                {url.clickCount} {url.clickCount === 1 ? "click" : "clicks"}
+              </span>
 
-      {/* Short URL */}
-      <div className="mt-5">
-        <p className="text-xs uppercase tracking-wide text-base-content/50">
-          Short URL
-        </p>
-
-        <a
-          href={url.shortUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-1 break-all font-semibold text-primary hover:underline"
-        >
-          {url.shortUrl}
-        </a>
-      </div>
-
-      {/* Footer */}
-      <div className="mt-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-
-        <div>
-          <p className="text-sm text-base-content/60">
-            Clicks
-          </p>
-
-          <h3 className="text-xl font-bold">
-            {url.clickCount}
-          </h3>
+              {createdLabel && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar size={13} />
+                  {createdLabel}
+                </span>
+              )}
+            </div>
+          </div>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-
+        {/* Right: Actions */}
+        <div className="flex shrink-0 flex-wrap items-center gap-2 lg:pl-4">
           <Button
             size="sm"
             variant="secondary"
-            leftIcon={<Copy size={16} />}
+            leftIcon={<Copy size={14} />}
             onClick={() => onCopy(url)}
           >
             Copy
@@ -82,7 +83,7 @@ function LinkCard({
           <Button
             size="sm"
             variant="ghost"
-            leftIcon={<BarChart3 size={16} />}
+            leftIcon={<BarChart3 size={14} />}
             onClick={() => onAnalytics(url)}
           >
             Analytics
@@ -91,16 +92,14 @@ function LinkCard({
           <Button
             size="sm"
             variant="danger"
-            leftIcon={<Trash2 size={16} />}
+            leftIcon={<Trash2 size={14} />}
             onClick={() => onDelete(url.id)}
+            aria-label="Delete link"
           >
             Delete
           </Button>
-
         </div>
-
       </div>
-
     </div>
   );
 }

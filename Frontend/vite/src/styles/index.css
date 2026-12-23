@@ -1,2 +1,68 @@
 @import "tailwindcss";
 @plugin "daisyui";
+
+@plugin "daisyui/theme" {
+  name: "shortly";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: #ffffff;
+  --color-base-200: #f4f6f9;
+  --color-base-300: #e2e8f0;
+  --color-base-content: #0f172a;
+
+  --color-primary: #2a5bd7;
+  --color-primary-content: #ffffff;
+
+  --color-secondary: #031f39;
+  --color-secondary-content: #ffffff;
+
+  --color-accent: #ee6123;
+  --color-accent-content: #ffffff;
+
+  --color-neutral: #031f39;
+  --color-neutral-content: #ffffff;
+
+  --color-info: #2a5bd7;
+  --color-info-content: #ffffff;
+
+  --color-success: #0d9488;
+  --color-success-content: #ffffff;
+
+  --color-warning: #d97706;
+  --color-warning-content: #ffffff;
+
+  --color-error: #dc2626;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.625rem;
+  --radius-box: 0.875rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@layer base {
+  html {
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+}
+
+.bg-navy {
+  background-color: #031f39;
+}
+
+.text-navy {
+  color: #031f39;
+}
+
+.bg-orange-signal {
+  background-color: #ee6123;
+}
+
+.text-orange-signal {
+  color: #ee6123;
+}

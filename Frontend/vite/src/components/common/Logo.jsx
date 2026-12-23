@@ -1,17 +1,19 @@
 import { Link2 } from "lucide-react";
 import { Link } from "react-router-dom";
 
-function Logo() {
+function Logo({ dark = false }) {
   return (
     <Link
       to="/"
-      className="flex items-center gap-2 text-2xl font-bold text-primary"
+      className="inline-flex items-center gap-2.5 text-2xl font-extrabold tracking-tight"
     >
-      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-content shadow-md">
-        <Link2 size={20} />
+      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-content shadow-sm">
+        <Link2 size={19} strokeWidth={2.5} />
       </div>
 
-      <span className="tracking-tight">Shortly</span>
+      <span className={dark ? "text-white" : "text-secondary"}>
+        shortly
+      </span>
     </Link>
   );
 }

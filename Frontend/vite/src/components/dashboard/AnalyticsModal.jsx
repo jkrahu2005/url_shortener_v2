@@ -1,4 +1,5 @@
-import { X, MousePointerClick, Link2, Calendar } from "lucide-react";
+import QRCode from "react-qr-code";
+import { X, MousePointerClick, Calendar } from "lucide-react";
 
 function AnalyticsModal({
   open,
@@ -9,94 +10,90 @@ function AnalyticsModal({
 
   return (
     <dialog className="modal modal-open">
-      <div className="modal-box max-w-2xl">
-
+      <div className="modal-box max-w-2xl rounded-2xl border border-base-300 p-6 sm:p-8">
         <button
           onClick={onClose}
-          className="btn btn-circle btn-ghost absolute right-3 top-3"
+          className="btn btn-circle btn-ghost btn-sm absolute right-4 top-4"
+          aria-label="Close modal"
         >
           <X size={18} />
         </button>
 
-        <h2 className="mb-6 text-2xl font-bold">
-          URL Analytics
+        <h2 className="text-2xl font-extrabold tracking-tight text-secondary">
+          Link Analytics
         </h2>
 
-        <div className="space-y-6">
-
-          <div>
-            <p className="text-xs uppercase text-base-content/50">
-              Original URL
-            </p>
-
-            <a
-              href={analytics.longUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="font-medium text-primary break-all"
-            >
-              {analytics.longUrl}
-            </a>
-          </div>
-
-          <div>
-            <p className="text-xs uppercase text-base-content/50">
-              Short URL
-            </p>
-
-            <a
-              href={analytics.shortUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="font-medium text-primary"
-            >
-              {analytics.shortUrl}
-            </a>
-          </div>
-
-          <div className="grid grid-cols-2 gap-6">
-
-            <div className="rounded-xl bg-base-200 p-5">
-
-              <div className="flex items-center gap-2">
-                <MousePointerClick size={18} />
-                <span>Total Clicks</span>
-              </div>
-
-              <h3 className="mt-3 text-3xl font-bold">
-                {analytics.clickCount}
-              </h3>
-
+        <div className="mt-6 grid gap-6 sm:grid-cols-[1fr_auto] sm:items-start">
+          <div className="min-w-0 space-y-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-base-content/50">
+                Short URL
+              </p>
+              <a
+                href={analytics.shortUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-1 block break-all text-lg font-bold text-primary hover:underline"
+              >
+                {analytics.shortUrl}
+              </a>
             </div>
 
-            <div className="rounded-xl bg-base-200 p-5">
-
-              <div className="flex items-center gap-2">
-                <Calendar size={18} />
-                <span>Created</span>
-              </div>
-
-              <h3 className="mt-3 font-semibold">
-                {new Date(
-                  analytics.createdAt
-                ).toLocaleDateString()}
-              </h3>
-
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-base-content/50">
+                Original URL
+              </p>
+              <a
+                href={analytics.longUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-1 block break-all text-sm font-medium text-base-content/75 hover:text-secondary"
+              >
+                {analytics.longUrl}
+              </a>
             </div>
-
           </div>
 
+          <div className="flex flex-col items-center rounded-xl border border-base-300 bg-base-200/70 p-3">
+            <div className="rounded-lg bg-white p-2">
+              <QRCode value={analytics.shortUrl} size={88} />
+            </div>
+            <span className="mt-1.5 text-[11px] font-medium text-base-content/60">
+              Scan QR
+            </span>
+          </div>
         </div>
 
+        <div className="mt-6 grid grid-cols-2 gap-4">
+          <div className="rounded-xl border border-base-300 bg-base-200/60 p-5">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-base-content/60">
+              <MousePointerClick size={16} className="text-accent" />
+              <span>Total Clicks</span>
+            </div>
+            <h3 className="mt-2 text-3xl font-extrabold tabular-nums text-secondary">
+              {analytics.clickCount}
+            </h3>
+          </div>
+
+          <div className="rounded-xl border border-base-300 bg-base-200/60 p-5">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-base-content/60">
+              <Calendar size={16} className="text-primary" />
+              <span>Created</span>
+            </div>
+            <h3 className="mt-2 text-xl font-bold text-secondary">
+              {new Date(analytics.createdAt).toLocaleDateString(undefined, {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })}
+            </h3>
+          </div>
+        </div>
       </div>
 
-      <form
-        method="dialog"
-        className="modal-backdrop"
-      >
+      <form method="dialog" className="modal-backdrop">
         <button onClick={onClose}>close</button>
       </form>
-
     </dialog>
   );
 }

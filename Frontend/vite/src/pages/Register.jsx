@@ -185,7 +185,7 @@ function Register() {
               to="/login"
               className="ml-1 font-semibold text-primary hover:underline"
             >
-              SignIn
+              Sign in
             </Link>
           </p>
         </Card>

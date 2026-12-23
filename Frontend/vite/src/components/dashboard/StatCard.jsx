@@ -5,49 +5,35 @@ function StatCard({
   value,
   icon: Icon,
   color = "text-primary",
-  trend = "+0%",
+  trend = "",
 }) {
   return (
-    <div className="group rounded-2xl border border-base-300 bg-base-100 p-5 sm:p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
-
+    <div className="rounded-xl border border-base-300 bg-base-100 p-5 transition-colors hover:border-primary/40">
       <div className="flex items-start justify-between gap-4">
-
         <div className="min-w-0">
-
-          <p className="text-sm font-medium text-base-content/60">
+          <p className="text-xs font-semibold uppercase tracking-wide text-base-content/60">
             {title}
           </p>
 
-          <h2 className="mt-3 text-3xl font-bold sm:text-4xl break-words">
-            {value}
+          <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight tabular-nums text-secondary">
+            {typeof value === "number" ? value.toLocaleString() : value}
           </h2>
-
         </div>
 
         <div
-          className={`shrink-0 rounded-xl bg-base-200 p-3 transition-transform duration-300 group-hover:scale-110 ${color}`}
+          className={`shrink-0 rounded-lg bg-base-200 p-2.5 ${color}`}
         >
-          <Icon size={24} />
+          <Icon size={20} />
         </div>
-
       </div>
 
       {trend && (
-        <div className="mt-5 flex flex-wrap items-center gap-2 text-success">
-
-          <TrendingUp size={16} />
-
-          <span className="text-sm font-medium">
-            {trend}
-          </span>
-
-          <span className="text-sm text-base-content/50">
-            this month
-          </span>
-
+        <div className="mt-4 flex flex-wrap items-center gap-1.5 text-success">
+          <TrendingUp size={15} />
+          <span className="text-xs font-semibold">{trend}</span>
+          <span className="text-xs text-base-content/50">this month</span>
         </div>
       )}
-
     </div>
   );
 }
