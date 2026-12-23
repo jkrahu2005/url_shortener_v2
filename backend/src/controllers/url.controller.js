@@ -133,6 +133,29 @@ async function getDashboardStats(req, res) {
     }
 }
 /**
+ * Get Public Platform Statistics
+ */
+async function getPublicStats(req, res) {
+    try {
+        const stats = await urlService.getPublicStats();
+
+        return res.status(200).json({
+            success: true,
+            data: stats,
+        });
+    } catch (err) {
+        console.error(
+            "Public Stats Controller Error:",
+            err.message
+        );
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch platform statistics.",
+        });
+    }
+}
+/**
  * Delete URL
  */
 async function deleteUrl(req, res) {
@@ -199,5 +222,6 @@ module.exports = {
     getUserUrls,
     deleteUrl,
     getUrlAnalytics,
-    getDashboardStats
+    getDashboardStats,
+    getPublicStats
 };

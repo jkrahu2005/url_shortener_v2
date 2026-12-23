@@ -15,5 +15,8 @@ export const getUrlAnalytics = (id) =>
 export const getDashboardStats = () =>
   axiosClient.get("/url/dashboard-stats");
 
+export const getPublicStats = () =>
+  axiosClient.get("/url/public-stats");
+
 export const getUserUrls = () =>
   axiosClient.get("/url/my-urls");

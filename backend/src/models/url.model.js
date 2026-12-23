@@ -127,6 +127,23 @@ async function getDashboardStats(userId) {
 }
 
 /**
+ * Public Platform Statistics
+ */
+async function getPublicStats() {
+    const result = await db.query(
+        `
+        SELECT
+            (SELECT COUNT(*)::INT FROM urls) AS "totalLinks",
+            (SELECT COALESCE(SUM(click_count), 0)::INT FROM urls) AS "totalClicks",
+            (SELECT COUNT(*)::INT FROM urls WHERE DATE(created_at) = CURRENT_DATE) AS "linksCreatedToday",
+            (SELECT COUNT(*)::INT FROM users) AS "totalUsers";
+        `
+    );
+
+    return result.rows[0];
+}
+
+/**
  * Delete URL
  */
 async function deleteUrl(id, userId) {
@@ -183,5 +200,6 @@ module.exports = {
     deleteUrl,
     findUrlById,
     getUrlAnalytics,
-    getDashboardStats
+    getDashboardStats,
+    getPublicStats
 };

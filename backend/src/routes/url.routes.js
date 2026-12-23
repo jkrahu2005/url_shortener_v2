@@ -15,6 +15,14 @@ router.post(
 );
 
 /**
+ * Get Public Platform Statistics
+ */
+router.get(
+    "/public-stats",
+    urlController.getPublicStats
+);
+
+/**
  * Get Dashboard Statistics
  */
 router.get(

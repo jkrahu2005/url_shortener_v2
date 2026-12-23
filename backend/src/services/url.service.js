@@ -146,6 +146,19 @@ async function getDashboardStats(userId) {
     };
 }
 /**
+ * Get Public Platform Statistics
+ */
+async function getPublicStats() {
+    const stats = await urlModel.getPublicStats();
+
+    return {
+        totalLinks: stats.totalLinks,
+        totalClicks: stats.totalClicks,
+        totalUsers: stats.totalUsers,
+        linksCreatedToday: stats.linksCreatedToday,
+    };
+}
+/**
  * Delete URL
  */
 async function deleteUrl(id, userId) {
@@ -198,5 +211,6 @@ module.exports = {
     getUserUrls,
     deleteUrl,
     getUrlAnalytics,
-    getDashboardStats
+    getDashboardStats,
+    getPublicStats
 };
