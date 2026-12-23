@@ -1,12 +1,34 @@
+import { useRef } from "react";
 import QRCode from "react-qr-code";
-import { X, MousePointerClick, Calendar } from "lucide-react";
+import toast from "react-hot-toast";
+import { X, MousePointerClick, Calendar, Download } from "lucide-react";
+
+import { downloadQrPng, downloadQrSvg } from "../../utils/downloadQr";
 
 function AnalyticsModal({
   open,
   onClose,
   analytics,
 }) {
+  const qrRef = useRef(null);
+
   if (!open || !analytics) return null;
+
+  const handleDownloadPng = async () => {
+    const ok = await downloadQrPng(
+      qrRef.current,
+      `shortly-${analytics.shortCode || "qr"}.png`
+    );
+    if (ok) toast.success("QR PNG downloaded!");
+  };
+
+  const handleDownloadSvg = () => {
+    const ok = downloadQrSvg(
+      qrRef.current,
+      `shortly-${analytics.shortCode || "qr"}.svg`
+    );
+    if (ok) toast.success("QR SVG downloaded!");
+  };
 
   return (
     <dialog className="modal modal-open">
@@ -55,12 +77,27 @@ function AnalyticsModal({
           </div>
 
           <div className="flex flex-col items-center rounded-xl border border-base-300 bg-base-200/70 p-3">
-            <div className="rounded-lg bg-white p-2">
-              <QRCode value={analytics.shortUrl} size={88} />
+            <div ref={qrRef} className="rounded-lg bg-white p-2">
+              <QRCode value={analytics.shortUrl} size={96} />
             </div>
-            <span className="mt-1.5 text-[11px] font-medium text-base-content/60">
-              Scan QR
-            </span>
+            <div className="mt-2.5 flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleDownloadPng}
+                className="btn btn-xs rounded-md border-base-300 bg-white text-secondary hover:bg-base-200"
+              >
+                <Download size={12} />
+                PNG
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadSvg}
+                className="btn btn-xs rounded-md border-base-300 bg-white text-secondary hover:bg-base-200"
+              >
+                <Download size={12} />
+                SVG
+              </button>
+            </div>
           </div>
         </div>
 

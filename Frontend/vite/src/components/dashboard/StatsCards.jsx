@@ -9,7 +9,7 @@ import {
 import { getDashboardStats } from "../../api/urlApi";
 import StatCard from "./StatCard";
 
-function StatsCards() {
+function StatsCards({ refreshKey = 0 }) {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -39,7 +39,7 @@ function StatsCards() {
     return () => {
       isCancelled = true;
     };
-  }, []);
+  }, [refreshKey]);
 
   if (loading) {
     return (

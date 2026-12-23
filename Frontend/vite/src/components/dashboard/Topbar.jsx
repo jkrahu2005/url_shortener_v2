@@ -4,7 +4,7 @@ import { useSelector } from "react-redux";
 
 import Logo from "../common/Logo";
 
-function Topbar() {
+function Topbar({ onCreateClick }) {
   const { user } = useSelector((state) => state.auth);
 
   return (
@@ -25,14 +25,26 @@ function Topbar() {
           </p>
         </div>
 
-        <Link
-          to="/"
-          className="btn btn-primary btn-sm rounded-lg border-primary font-semibold shadow-none hover:border-[#1e46b0] hover:bg-[#1e46b0] sm:btn-md"
-        >
-          <Plus size={16} />
-          <span className="hidden sm:inline">Create link</span>
-          <span className="sm:hidden">New</span>
-        </Link>
+        {onCreateClick ? (
+          <button
+            type="button"
+            onClick={onCreateClick}
+            className="btn btn-primary btn-sm rounded-lg border-primary font-semibold shadow-none hover:border-[#1e46b0] hover:bg-[#1e46b0] sm:btn-md"
+          >
+            <Plus size={16} />
+            <span className="hidden sm:inline">Create link</span>
+            <span className="sm:hidden">New</span>
+          </button>
+        ) : (
+          <Link
+            to="/"
+            className="btn btn-primary btn-sm rounded-lg border-primary font-semibold shadow-none hover:border-[#1e46b0] hover:bg-[#1e46b0] sm:btn-md"
+          >
+            <Plus size={16} />
+            <span className="hidden sm:inline">Create link</span>
+            <span className="sm:hidden">New</span>
+          </Link>
+        )}
       </div>
     </header>
   );

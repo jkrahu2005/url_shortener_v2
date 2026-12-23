@@ -12,7 +12,7 @@ import toast from "react-hot-toast";
 import Logo from "../common/Logo";
 import { logoutUser } from "../../redux/auth/authThunk";
 
-function Sidebar() {
+function Sidebar({ onCreateClick }) {
   const { user } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -34,13 +34,24 @@ function Sidebar() {
 
       {/* Primary Action */}
       <div className="px-4 pt-5">
-        <Link
-          to="/"
-          className="btn w-full rounded-lg border-primary bg-primary font-semibold text-white shadow-none hover:border-[#1e46b0] hover:bg-[#1e46b0]"
-        >
-          <Plus size={18} />
-          Create new
-        </Link>
+        {onCreateClick ? (
+          <button
+            type="button"
+            onClick={onCreateClick}
+            className="btn w-full rounded-lg border-primary bg-primary font-semibold text-white shadow-none hover:border-[#1e46b0] hover:bg-[#1e46b0]"
+          >
+            <Plus size={18} />
+            Create new
+          </button>
+        ) : (
+          <Link
+            to="/"
+            className="btn w-full rounded-lg border-primary bg-primary font-semibold text-white shadow-none hover:border-[#1e46b0] hover:bg-[#1e46b0]"
+          >
+            <Plus size={18} />
+            Create new
+          </Link>
+        )}
       </div>
 
       {/* Navigation */}

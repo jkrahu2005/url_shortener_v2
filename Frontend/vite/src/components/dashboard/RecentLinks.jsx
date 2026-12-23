@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Search } from "lucide-react";
+import { Download, Search } from "lucide-react";
 import toast from "react-hot-toast";
 
 import {
@@ -13,13 +13,19 @@ import EmptyState from "./EmptyState";
 import AnalyticsModal from "./AnalyticsModal";
 import DeleteConfirmModal from "./DeleteConfirmModal";
 
-function RecentLinks() {
+function escapeCsvValue(value) {
+  const str = value == null ? "" : String(value);
+  return `"${str.replace(/"/g, '""')}"`;
+}
+
+function RecentLinks({ refreshKey = 0, onCreateClick }) {
   const [urls, setUrls] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [analytics, setAnalytics] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [sortBy, setSortBy] = useState("newest");
 
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [selectedUrlId, setSelectedUrlId] = useState(null);
@@ -48,7 +54,7 @@ function RecentLinks() {
     return () => {
       isCancelled = true;
     };
-  }, []);
+  }, [refreshKey]);
 
   const handleCopy = async (url) => {
     try {
@@ -109,21 +115,64 @@ function RecentLinks() {
   }
 
   if (!loading && urls.length === 0) {
-    return <EmptyState />;
+    return <EmptyState onCreateClick={onCreateClick} />;
   }
 
-  const filteredUrls = urls.filter((url) => {
-    const query = searchTerm.toLowerCase();
-    return (
-      url.longUrl.toLowerCase().includes(query) ||
-      url.shortUrl.toLowerCase().includes(query)
-    );
-  });
+  const sortedUrls = urls
+    .filter((url) => {
+      const query = searchTerm.toLowerCase();
+      return (
+        url.longUrl.toLowerCase().includes(query) ||
+        url.shortUrl.toLowerCase().includes(query)
+      );
+    })
+    .sort((a, b) => {
+      if (sortBy === "most-clicked") {
+        return (b.clickCount ?? 0) - (a.clickCount ?? 0);
+      }
+      const timeA = new Date(a.createdAt || 0).getTime();
+      const timeB = new Date(b.createdAt || 0).getTime();
+      return sortBy === "oldest" ? timeA - timeB : timeB - timeA;
+    });
+
+  const handleExportCsv = () => {
+    if (sortedUrls.length === 0) {
+      toast.error("No links to export.");
+      return;
+    }
+
+    const headers = [
+      "Short URL",
+      "Original URL",
+      "Short Code",
+      "Clicks",
+      "Created At",
+    ];
+    const rows = sortedUrls.map((url) => [
+      escapeCsvValue(url.shortUrl),
+      escapeCsvValue(url.longUrl),
+      escapeCsvValue(url.shortCode),
+      escapeCsvValue(url.clickCount ?? 0),
+      escapeCsvValue(url.createdAt ?? ""),
+    ]);
+
+    const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const downloadUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.download = `shortly-links-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+    toast.success("Links exported as CSV!");
+  };
 
   return (
     <>
       <section id="recent-links" className="mt-8">
-        <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h2 className="text-xl font-extrabold tracking-tight text-secondary">
               Links ({urls.length})
@@ -133,20 +182,44 @@ function RecentLinks() {
             </p>
           </div>
 
-          <label className="input input-bordered flex h-10 w-full items-center gap-2 rounded-lg border-base-300 bg-base-100 sm:w-80">
-            <Search size={16} className="text-base-content/40" />
-            <input
-              type="text"
-              placeholder="Search short or long URL..."
-              className="grow text-sm"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </label>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <label className="input input-bordered flex h-10 w-full items-center gap-2 rounded-lg border-base-300 bg-base-100 sm:w-64">
+              <Search size={16} className="text-base-content/40" />
+              <input
+                type="text"
+                placeholder="Search short or long URL..."
+                className="grow text-sm"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </label>
+
+            <div className="flex items-center gap-2">
+              <select
+                aria-label="Sort links"
+                className="select select-bordered h-10 min-h-10 rounded-lg border-base-300 bg-base-100 text-sm font-medium text-secondary"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+              >
+                <option value="newest">Newest</option>
+                <option value="oldest">Oldest</option>
+                <option value="most-clicked">Most Clicked</option>
+              </select>
+
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                className="btn btn-outline h-10 min-h-10 shrink-0 rounded-lg border-base-300 bg-base-100 px-3.5 text-sm font-semibold text-secondary hover:border-base-300 hover:bg-base-200 hover:text-secondary"
+              >
+                <Download size={15} />
+                Export CSV
+              </button>
+            </div>
+          </div>
         </div>
 
         <div className="space-y-3">
-          {filteredUrls.map((url) => (
+          {sortedUrls.map((url) => (
             <LinkCard
               key={url.id}
               url={url}
@@ -157,7 +230,7 @@ function RecentLinks() {
           ))}
         </div>
 
-        {filteredUrls.length === 0 && (
+        {sortedUrls.length === 0 && (
           <div className="mt-4 rounded-xl border border-dashed border-base-300 bg-base-100 p-10 text-center">
             <h3 className="text-lg font-bold text-secondary">
               No matching URLs

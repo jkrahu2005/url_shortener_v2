@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 import Button from "../common/Button";
 
-function EmptyState() {
+function EmptyState({ onCreateClick }) {
   return (
     <div className="rounded-2xl border border-dashed border-base-300 bg-base-100 p-12 text-center">
 
@@ -11,7 +11,7 @@ function EmptyState() {
         <Link2 size={36} className="text-base-content/40" />
       </div>
 
-      <h2 className="mt-6 text-2xl font-bold">
+      <h2 className="mt-6 text-2xl font-bold text-secondary">
         No links yet
       </h2>
 
@@ -19,11 +19,17 @@ function EmptyState() {
         Create your first shortened URL to start tracking clicks.
       </p>
 
-      <Link to="/">
-        <Button className="mt-8">
+      {onCreateClick ? (
+        <Button className="mt-8" onClick={onCreateClick}>
           Create Your First Link
         </Button>
-      </Link>
+      ) : (
+        <Link to="/">
+          <Button className="mt-8">
+            Create Your First Link
+          </Button>
+        </Link>
+      )}
 
     </div>
   );

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import QRCode from "react-qr-code";
@@ -8,6 +8,7 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Download,
   LayoutDashboard,
   Link2,
   QrCode,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { shortenUrl } from "../../api/urlApi";
+import { downloadQrPng, downloadQrSvg } from "../../utils/downloadQr";
 import Button from "./Button";
 
 function Hero() {
@@ -28,6 +30,18 @@ function Hero() {
   const [loading, setLoading] = useState(false);
   const [shortUrl, setShortUrl] = useState(null);
   const [copied, setCopied] = useState(false);
+  const resultQrRef = useRef(null);
+  const tabQrRef = useRef(null);
+
+  const handleDownloadQr = async (container, format, name) => {
+    if (format === "png") {
+      const ok = await downloadQrPng(container, `${name}.png`);
+      if (ok) toast.success("QR PNG downloaded!");
+    } else {
+      const ok = downloadQrSvg(container, `${name}.svg`);
+      if (ok) toast.success("QR SVG downloaded!");
+    }
+  };
 
   const handleShorten = async (e) => {
     e?.preventDefault();
@@ -230,8 +244,43 @@ function Hero() {
                       </div>
                     </div>
 
-                    <div className="shrink-0 rounded-xl border border-base-300 bg-white p-2.5">
-                      <QRCode value={shortUrl.shortUrl} size={76} />
+                    <div className="flex shrink-0 flex-col items-center gap-2">
+                      <div
+                        ref={resultQrRef}
+                        className="rounded-xl border border-base-300 bg-white p-2.5"
+                      >
+                        <QRCode value={shortUrl.shortUrl} size={76} />
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleDownloadQr(
+                              resultQrRef.current,
+                              "png",
+                              `shortly-${shortUrl.shortCode || "qr"}`
+                            )
+                          }
+                          className="btn btn-xs rounded-md border-base-300 bg-white text-secondary hover:bg-base-200"
+                        >
+                          <Download size={11} />
+                          PNG
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleDownloadQr(
+                              resultQrRef.current,
+                              "svg",
+                              `shortly-${shortUrl.shortCode || "qr"}`
+                            )
+                          }
+                          className="btn btn-xs rounded-md border-base-300 bg-white text-secondary hover:bg-base-200"
+                        >
+                          <Download size={11} />
+                          SVG
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -278,7 +327,7 @@ function Hero() {
                 </form>
 
                 <div className="flex flex-col items-center justify-center rounded-xl border border-base-300 bg-base-200/70 p-4">
-                  <div className="rounded-lg bg-white p-3">
+                  <div ref={tabQrRef} className="rounded-lg bg-white p-3">
                     <QRCode
                       value={qrValue || "https://urlfrontend-six.vercel.app"}
                       size={112}
@@ -287,6 +336,28 @@ function Hero() {
                   <p className="mt-2 text-xs font-medium text-base-content/60">
                     {qrValue ? "Ready to scan" : "Sample preview"}
                   </p>
+                  <div className="mt-2.5 flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleDownloadQr(tabQrRef.current, "png", "shortly-qr")
+                      }
+                      className="btn btn-xs rounded-md border-base-300 bg-white text-secondary hover:bg-base-200"
+                    >
+                      <Download size={12} />
+                      PNG
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleDownloadQr(tabQrRef.current, "svg", "shortly-qr")
+                      }
+                      className="btn btn-xs rounded-md border-base-300 bg-white text-secondary hover:bg-base-200"
+                    >
+                      <Download size={12} />
+                      SVG
+                    </button>
+                  </div>
                 </div>
               </div>
             </>
